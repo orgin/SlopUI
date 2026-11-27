@@ -618,6 +618,28 @@ private:
     Text text_;
 };
 
+/**
+ * A busy sign: a moon circling a planet on a tilted orbit, from triangles with soft (one pixel) edges in one colour
+ * and its alpha (Java: Spinner). draw() draws it anywhere, without a Ui.
+ */
+class Spinner : public Widget {
+public:
+    /** Seconds a turn. */
+    static constexpr double PERIOD = 2.4;
+    /** size: its width and height (UI units); colour: ARGB (0: the theme's text colour). */
+    Spinner(float size, argb colour) : size_(size), colour_(colour) {}
+    void colour(argb c) { colour_ = c; }
+    float prefWidth(Ui&) override { return size_; }
+    float prefHeight(Ui&, float) override { return size_; }
+    void draw(Ui& ui, Painter& p) override;
+    /** Centred at (cx, cy), size wide, at time (seconds); pixel: one device pixel in the painter's units. */
+    static void draw(Painter& p, float cx, float cy, float size, argb colour, double time, float pixel);
+
+private:
+    float size_;
+    argb colour_;
+};
+
 /** A value between min and max in steps: drag, press the track, wheel, arrow keys. */
 class Slider : public Widget {
 public:

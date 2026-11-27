@@ -6,7 +6,7 @@ parts (`setEnabled`, `setVisible`, `tooltip`, `grow`) are in [Concepts](concepts
 - [Label](#label) · [Button](#button) · [CheckBox](#checkbox) · [Toggle](#toggle) · [RadioButton](#radiobutton)
 - [TextField](#textfield) · [TextArea](#textarea) · [NumberField](#numberfield) · [ComboBox](#combobox) ·
   [Dropdown](#dropdown) · [DatePicker](#datepicker) · [Slider](#slider)
-- [ProgressBar](#progressbar) · [Separator](#separator) · [Table](#table) · [ImageView](#imageview)
+- [ProgressBar](#progressbar) · [Spinner](#spinner) · [Separator](#separator) · [Table](#table) · [ImageView](#imageview)
 - Containers: [Box, Grid, ScrollPane, SplitPane, Tabs, GroupBox](layout.md)
 - Windows, dialogs, toasts, tooltips: [Windows](windows.md) · Menus: [Menus](menus.md)
 
@@ -227,6 +227,22 @@ new ProgressBar(-1);                                 // busy
 ```
 
 ![Progress bars: running, stepped and busy](images/progress.png)
+
+## Spinner
+
+A busy sign for work that takes a while: a moon circling a planet on a tilted orbit. It is brightest in front of
+the planet and darkest behind it, where the planet hides it, but never darker than the orbit's track. It is drawn
+from triangles in one colour and its alpha, with edges soft over one device pixel, at full resolution at any UI
+scale. One turn takes `Spinner.PERIOD` (2.4 s), and its place comes from the time, so a late frame shows it where
+it should be. Colour 0 means the theme's text colour.
+
+```java
+new Spinner(24, 0);                                         // 24 units, the text colour
+Spinner.draw(painter, cx, cy, 60, 0xFFC8C8B8, seconds, 1 / unit);   // anywhere, without a Ui
+```
+
+`Spinner.draw` needs no Ui: a loading screen can draw it before any window exists. The spinner only moves while
+something draws frames, so keep the drawing thread free of long work.
 
 ## Separator
 

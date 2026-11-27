@@ -1,12 +1,12 @@
 cmake_minimum_required(VERSION 3.25)
-project(SlopUI VERSION 0.3.0 LANGUAGES CXX)
+project(SlopUI VERSION 0.3.1 LANGUAGES CXX)
 # SlopUI for C++ (the Java version: ../java). slopui: the toolkit (no SDL, no GL); slopui_sdl: the SDL3/OpenGL
 # backend; slopui_demo: the test program. Add with add_subdirectory(path/to/SlopUI/cpp) and link slopui (and
 # slopui_sdl for the backend), or build here: cmake -S cpp -B build -G Ninja && ninja -C build
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-add_library(slopui src/core.cpp src/layout.cpp src/ui.cpp src/widgets.cpp src/text.cpp src/lists.cpp)
+add_library(slopui src/core.cpp src/layout.cpp src/ui.cpp src/widgets.cpp src/text.cpp src/lists.cpp src/spinner.cpp)
 target_include_directories(slopui PUBLIC include)
 target_compile_options(slopui PRIVATE $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall -Wextra>)
 

@@ -14,6 +14,7 @@ import slopui.ImageView;
 import slopui.Label;
 import slopui.NumberField;
 import slopui.ProgressBar;
+import slopui.Spinner;
 import slopui.RadioGroup;
 import slopui.ScrollPane;
 import slopui.Separator;
@@ -134,7 +135,8 @@ final class DemoWindows {
         return Box.column(
                 label("Running:"), p1,
                 label("Stepped (animates to the value):"), p2, Box.row(less, more),
-                label("Busy (no amount known):"), busy).gap(5);
+                label("Busy (no amount known):"), busy,
+                label("Spinner (busy, 24 and 48 units):"), Box.row(new Spinner(24, 0), new Spinner(48, 0))).gap(5);
     }
 
     private Widget tablePage() {

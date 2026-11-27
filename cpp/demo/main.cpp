@@ -527,7 +527,9 @@ WidgetPtr Demo::progressPage() {
     auto more = make<Button>("+10%", [w2] { if (auto p = w2.lock()) p->set(std::min(1.0f, p->value() + 0.1f)); });
     auto less = make<Button>("-10%", [w2] { if (auto p = w2.lock()) p->set(std::max(0.0f, p->value() - 0.1f)); });
     auto col = Box::column({make<Label>("Running:"), p1, make<Label>("Stepped (animates to the value):"), p2, Box::row({less, more}),
-                            make<Label>("Busy (no amount known):"), make<ProgressBar>(-1)});
+                            make<Label>("Busy (no amount known):"), make<ProgressBar>(-1),
+                            make<Label>("Spinner (busy, 24 and 48 units):"),
+                            Box::row({make<Spinner>(24.0f, 0u), make<Spinner>(48.0f, 0u)})});
     col->gap(5);
     return col;
 }
