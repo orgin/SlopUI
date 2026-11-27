@@ -619,8 +619,9 @@ private:
 };
 
 /**
- * A busy sign: a moon circling a planet on a tilted orbit, from triangles with soft (one pixel) edges in one colour
- * and its alpha (Java: Spinner). draw() draws it anywhere, without a Ui.
+ * A busy sign: a moon circling a planet on a tilted orbit, with soft (one pixel) edges in one colour and its alpha
+ * (Java: Spinner). draw() draws it anywhere, without a Ui. Its pictures are worked out once per size and painter and
+ * kept as images (144 a turn, the left half mirrored); a painter's backend calls forget() before it goes.
  */
 class Spinner : public Widget {
 public:
@@ -634,6 +635,8 @@ public:
     void draw(Ui& ui, Painter& p) override;
     /** Centred at (cx, cy), size wide, at time (seconds); pixel: one device pixel in the painter's units. */
     static void draw(Painter& p, float cx, float cy, float size, argb colour, double time, float pixel);
+    /** The pictures kept for painter p released (its backend calls this before p or its GL context goes). */
+    static void forget(Painter& p);
 
 private:
     float size_;

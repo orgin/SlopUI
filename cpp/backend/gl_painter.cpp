@@ -6,6 +6,7 @@
 #include <stdexcept>
 
 #include "slopui/sdl.hpp"
+#include "slopui/ui.hpp"
 
 namespace slopui {
 
@@ -179,6 +180,7 @@ GlPainter::GlPainter(bool es) {
 }
 
 GlPainter::~GlPainter() {
+    Spinner::forget(*this);     // (its kept pictures are this painter's textures)
     white_.reset();
     gl.DeleteBuffers(1, &vbo_);
     gl.DeleteVertexArrays(1, &vao_);

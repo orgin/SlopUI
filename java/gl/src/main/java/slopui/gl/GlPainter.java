@@ -193,6 +193,7 @@ public final class GlPainter implements Painter, AutoCloseable {
 
     @Override
     public void close() {
+        slopui.Spinner.forget(this);        // (its kept pictures are this painter's textures)
         MemoryUtil.memFree(buf);
         white.dispose();
         glDeleteBuffers(vbo);

@@ -231,9 +231,10 @@ new ProgressBar(-1);                                 // busy
 ## Spinner
 
 A busy sign for work that takes a while: a moon circling a planet on a tilted orbit. It is brightest in front of
-the planet and darkest behind it, where the planet hides it, but never darker than the orbit's track. It is drawn
-from triangles in one colour and its alpha, with edges soft over one device pixel, at full resolution at any UI
-scale. One turn takes `Spinner.PERIOD` (2.4 s), and its place comes from the time, so a late frame shows it where
+the planet and darkest behind it, where the planet hides it, but never darker than the orbit's track. It is one colour
+and its alpha, with edges soft over one device pixel, at full resolution at any UI scale. Each of its 144 positions
+a turn is worked out once per size and painter, a pixel at a time, into a small image (white, tinted when drawn;
+the left half of the orbit is the right half mirrored, so 73 images), and each frame draws one quad. One turn takes `Spinner.PERIOD` (2.4 s), and its place comes from the time, so a late frame shows it where
 it should be. Colour 0 means the theme's text colour.
 
 ```java
@@ -242,7 +243,9 @@ Spinner.draw(painter, cx, cy, 60, 0xFFC8C8B8, seconds, 1 / unit);   // anywhere,
 ```
 
 `Spinner.draw` needs no Ui: a loading screen can draw it before any window exists. The spinner only moves while
-something draws frames, so keep the drawing thread free of long work.
+something draws frames, so keep the drawing thread free of long work. A first turn makes at most one image a frame;
+after that a frame costs one quad. The images belong to the painter: a backend calls `Spinner.forget(painter)`
+before the painter or its GL context goes (the GL painters do this in `close()` and the destructor).
 
 ## Separator
 
