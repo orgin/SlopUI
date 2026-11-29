@@ -234,7 +234,9 @@ A busy sign for work that takes a while: a moon circling a planet on a tilted or
 the planet and darkest behind it, where the planet hides it, but never darker than the orbit's track. It is one colour
 and its alpha, with edges soft over one device pixel, at full resolution at any UI scale. Each of its 144 positions
 a turn is worked out once per size and painter, a pixel at a time, into a small image (white, tinted when drawn;
-the left half of the orbit is the right half mirrored, so 73 images), and each frame draws one quad. One turn takes `Spinner.PERIOD` (2.4 s), and its place comes from the time, so a late frame shows it where
+the left half of the orbit is the right half mirrored, so 73 images), and each frame draws one quad. The planet and
+the track are worked out once per size; each image then redoes only the square around its moon, about 3% of its
+pixels, and comes out the same as working out every pixel. One turn takes `Spinner.PERIOD` (2.4 s), and its place comes from the time, so a late frame shows it where
 it should be. Colour 0 means the theme's text colour.
 
 ```java

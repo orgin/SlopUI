@@ -4,3 +4,11 @@ jar { manifest { attributes 'Implementation-Title': 'slopui-core', 'Implementati
 // The built-in themes (../themes) as resources: slopui/themes/*.json
 processResources { from("${rootDir}/../themes") { into 'slopui/themes' } }
 jar { archiveBaseName = 'slopui-core' }
+
+// Tests (0.3.3): JUnit 5, test only (the toolkit itself takes in nothing).
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.11.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+test { useJUnitPlatform(); testLogging { showStandardStreams = true } }

@@ -26,6 +26,8 @@ struct Frames {
     int n;
     float sizePx;
     std::shared_ptr<Image> images[KEPT];
+    /** The planet and the track (still), made with the first picture. */
+    std::vector<argb> still;
 };
 
 std::list<Frames>& cache() {
@@ -41,7 +43,7 @@ Frames& frames(Painter& p, int n, float sizePx) {
             return c.front();
         }
     }
-    c.push_front(Frames{&p, n, sizePx, {}});
+    c.push_front(Frames{&p, n, sizePx, {}, {}});
     if (c.size() > SIZES) {
         c.pop_back();
     }
@@ -53,56 +55,93 @@ float cover(float d) {
     return std::clamp(d + 0.5f, 0.0f, 1.0f);
 }
 
+/** One picture's numbers (the moon at angle ang) and a pixel of it (Java: Spinner.Moon). */
+struct Moon {
+    float pr, rx, ry, hw, depth, bright, mr, mx, my, c;
+
+    Moon(int n, float size, double ang) {
+        pr = size * 0.17f;
+        rx = size * 0.40f;
+        ry = size * 0.13f;
+        hw = std::max(0.5f, size * 0.018f);
+        depth = float(std::sin(ang));
+        float b = 0.5f + 0.5f * depth;
+        bright = MOON_DARKEST + (1 - MOON_DARKEST) * float(std::pow(b, 1.3));
+        mr = size * 0.075f * (0.82f + 0.18f * b);
+        mx = rx * float(std::cos(ang));
+        my = ry * depth;
+        c = n / 2.0f;
+    }
+
+    /** The pixel (px, py); withMoon false: the moon left out (its cover 0). */
+    argb pixel(int px, int py, bool withMoon) const {
+        float y = py + 0.5f - c;
+        float x = px + 0.5f - c;
+        float dp = std::sqrt(x * x + y * y);
+        float planet = cover(pr - dp), moon = 0;
+        if (withMoon) {
+            float dm = std::sqrt((x - mx) * (x - mx) + (y - my) * (y - my));
+            moon = cover(mr - dm);
+        }
+        float ex = x / rx, ey = y / ry;
+        float q = std::sqrt(ex * ex + ey * ey);
+        float track = 0;
+        if (q > 0) {
+            float gx = ex / rx, gy = ey / ry;
+            float d = std::fabs(q - 1) * q / std::sqrt(gx * gx + gy * gy);
+            track = hw >= 0.5f ? TRACK * cover(hw - d) : TRACK * 2 * hw * std::max(0.0f, 1 - d);
+        }
+        float a = 0;
+        if (y < 0) {
+            a = track * (1 - planet) * (1 - moon);
+        }
+        if (depth < 0) {
+            float m = bright * moon * (1 - planet);
+            a = m + a * (1 - m);
+        }
+        float pl = PLANET * planet;
+        a = pl + a * (1 - pl);
+        if (y >= 0) {
+            float t = track * (1 - moon);
+            a = t + a * (1 - t);
+        }
+        if (depth >= 0) {
+            float m = bright * moon;
+            a = m + a * (1 - m);
+        }
+        return argb(std::lround(a * 255)) << 24 | 0xFFFFFFu;
+    }
+};
+
 /**
- * One picture, n x n pixels, the spinner size pixels wide in its middle, the moon at angle ang (0: right, pi / 2:
- * in front): its alpha per pixel (ARGB, white). From the back: the orbit's far half (hidden by the planet and the
- * moon), the moon behind (hidden by the planet), the planet, the near half (hidden by the moon), the moon in front.
+ * The planet and the track without the moon (0.3.3): the same in every picture of a size; a picture's pixels the
+ * moon does not touch are these.
  */
-std::vector<argb> picture(int n, float size, double ang) {
-    float pr = size * 0.17f;
-    float rx = size * 0.40f, ry = size * 0.13f;
-    float hw = std::max(0.5f, size * 0.018f);
-    float depth = float(std::sin(ang));
-    float b = 0.5f + 0.5f * depth;
-    float bright = MOON_DARKEST + (1 - MOON_DARKEST) * float(std::pow(b, 1.3));
-    float mr = size * 0.075f * (0.82f + 0.18f * b);
-    float mx = rx * float(std::cos(ang)), my = ry * depth;
-    float c = n / 2.0f;
+std::vector<argb> still(int n, float size) {
+    Moon m(n, size, 0);
     std::vector<argb> out(size_t(n) * n);
     for (int py = 0; py < n; py++) {
-        float y = py + 0.5f - c;
         for (int px = 0; px < n; px++) {
-            float x = px + 0.5f - c;
-            float dp = std::sqrt(x * x + y * y);
-            float dm = std::sqrt((x - mx) * (x - mx) + (y - my) * (y - my));
-            float planet = cover(pr - dp), moon = cover(mr - dm);
-            float ex = x / rx, ey = y / ry;
-            float q = std::sqrt(ex * ex + ey * ey);
-            float track = 0;
-            if (q > 0) {
-                float gx = ex / rx, gy = ey / ry;
-                float d = std::fabs(q - 1) * q / std::sqrt(gx * gx + gy * gy);
-                track = hw >= 0.5f ? TRACK * cover(hw - d) : TRACK * 2 * hw * std::max(0.0f, 1 - d);
-            }
-            float a = 0;
-            if (y < 0) {
-                a = track * (1 - planet) * (1 - moon);
-            }
-            if (depth < 0) {
-                float m = bright * moon * (1 - planet);
-                a = m + a * (1 - m);
-            }
-            float pl = PLANET * planet;
-            a = pl + a * (1 - pl);
-            if (y >= 0) {
-                float t = track * (1 - moon);
-                a = t + a * (1 - t);
-            }
-            if (depth >= 0) {
-                float m = bright * moon;
-                a = m + a * (1 - m);
-            }
-            out[size_t(py) * n + px] = argb(std::lround(a * 255)) << 24 | 0xFFFFFFu;
+            out[size_t(py) * n + px] = m.pixel(px, py, false);
+        }
+    }
+    return out;
+}
+
+/**
+ * One picture, n x n pixels, the spinner size pixels wide in its middle, the moon at angle ang (0: right, pi / 2:
+ * in front): its alpha per pixel (ARGB, white), from still: only the square the moon's soft edge can reach worked
+ * out again (0.3.3; the same pixels as working out every one).
+ */
+std::vector<argb> picture(int n, float size, double ang, const std::vector<argb>& stillPx) {
+    Moon m(n, size, ang);
+    std::vector<argb> out = stillPx;
+    float reach = m.mr + 2;
+    int x0 = std::max(0, int(std::floor(m.mx - reach + m.c))), x1 = std::min(n - 1, int(std::ceil(m.mx + reach + m.c)));
+    int y0 = std::max(0, int(std::floor(m.my - reach + m.c))), y1 = std::min(n - 1, int(std::ceil(m.my + reach + m.c)));
+    for (int py = y0; py <= y1; py++) {
+        for (int px = x0; px <= x1; px++) {
+            out[size_t(py) * n + px] = m.pixel(px, py, true);
         }
     }
     return out;
@@ -129,7 +168,10 @@ void Spinner::draw(Painter& p, float cx, float cy, float size, argb colour, doub
     int j = mirror ? ((FRAMES / 2 - i) % FRAMES + FRAMES) % FRAMES : i;
     int slot = j <= FRAMES / 4 ? j : j - 3 * FRAMES / 4 + FRAMES / 4 + 1;
     if (!f.images[slot]) {
-        std::vector<argb> px = picture(n, sizePx, 2 * PI * j / FRAMES);
+        if (f.still.empty()) {
+            f.still = still(n, sizePx);
+        }
+        std::vector<argb> px = picture(n, sizePx, 2 * PI * j / FRAMES, f.still);
         f.images[slot] = p.createImage(n, n, px.data(), false, false);
     }
     float x = cx - n * pixel / 2, y = cy - n * pixel / 2, w = n * pixel;
